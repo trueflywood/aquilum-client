@@ -12,10 +12,14 @@
 1. Установлен Aquilum **0.3.39+** с External API
 2. На этом же устройстве установлен Aquilum Client
 
+## Готовый APK
+
+[Release v0.1.0](https://github.com/trueflywood/aquilum-client/releases/tag/v0.1.0) — `AquilumClient_0.1.0.apk` (debug-подпись).
+
 ## Сборка
 
 ```bash
-gradle :app:assembleRelease
+./gradlew :app:assembleRelease
 ```
 
 APK: `app/build/outputs/apk/release/app-release.apk`
