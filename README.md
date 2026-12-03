@@ -14,7 +14,7 @@
 
 ## Готовый APK
 
-[Release v0.1.0](https://github.com/trueflywood/aquilum-client/releases/tag/v0.1.0) — `AquilumClient_0.1.0.apk` (debug-подпись).
+[Release v0.1.1](https://github.com/trueflywood/aquilum-client/releases/tag/v0.1.1) — `AquilumClient_0.1.1.apk` (debug-подпись).
 
 ## Сборка
 

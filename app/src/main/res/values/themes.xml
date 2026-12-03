@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.AquilumClient" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
+    <style name="Theme.AquilumClient" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="colorPrimary">#2F6F4E</item>
         <item name="colorPrimaryVariant">#1F4D36</item>
         <item name="colorSecondary">#C4A35A</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
     </style>
 </resources>
