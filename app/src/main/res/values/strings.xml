@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Aquilum Client</string>
+    <string name="check">Проверить Aquilum</string>
+    <string name="list_tools">list_tools</string>
+    <string name="search">search_notes</string>
+    <string name="sync_status">sync_status</string>
+    <string name="query_hint">Запрос для поиска</string>
+</resources>
