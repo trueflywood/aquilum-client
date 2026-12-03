@@ -4,17 +4,20 @@
 
 ## Что умеет
 
-- находит Aquilum по `com.dmitriy.aquilum.action.EXTERNAL_API`
-- вызывает `list_tools`, `search_notes`, `sync_status` через `content://com.dmitriy.aquilum.api`
+- находит Aquilum через `resolveContentProvider("com.dmitriy.aquilum.api")`
+- запрашивает dangerous-permission `ACCESS_API`
+- вызывает `list_tools`, `search_notes`, `sync_status` через `content://com.dmitriy.aquilum.api` (ответ в поле `json`)
 
 ## Требования
 
-1. Установлен Aquilum **0.3.39+** с External API
-2. На этом же устройстве установлен Aquilum Client
+1. Aquilum с External API (ветка PR / сборка после правок Freaction)
+2. В Aquilum включён **«Доступ для приложений»**
+3. На устройстве выдан `ACCESS_API` этому клиенту
+4. Android **8.0+** (API 26)
 
 ## Готовый APK
 
-[Release v0.1.1](https://github.com/trueflywood/aquilum-client/releases/tag/v0.1.1) — `AquilumClient_0.1.1.apk` (debug-подпись).
+[Release v0.1.2](https://github.com/trueflywood/aquilum-client/releases/tag/v0.1.2) — `AquilumClient_0.1.2.apk` (debug-подпись).
 
 ## Сборка
 

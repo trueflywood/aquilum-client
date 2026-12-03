@@ -6,6 +6,7 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
@@ -22,6 +23,19 @@ class MainActivity : AppCompatActivity() {
     private lateinit var output: TextView
     private lateinit var query: EditText
 
+    private val requestAccess = registerForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) {
+            output.text = "Разрешение ACCESS_API выдано.\nМожно вызывать list_tools / search_notes / sync_status.\n" +
+                "В Aquilum должен быть включён «Доступ для приложений»."
+            refreshStatus()
+        } else {
+            output.text = "Разрешение ACCESS_API отклонено.\nБез него ContentProvider.call недоступен."
+            refreshStatus()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -33,28 +47,54 @@ class MainActivity : AppCompatActivity() {
         output = findViewById(R.id.output)
         query = findViewById(R.id.query)
 
-        findViewById<Button>(R.id.check).setOnClickListener { checkAquilum() }
-        findViewById<Button>(R.id.listTools).setOnClickListener { runCall("list_tools") { api.listTools() } }
-        findViewById<Button>(R.id.syncStatus).setOnClickListener { runCall("sync_status") { api.syncStatus() } }
+        findViewById<Button>(R.id.check).setOnClickListener { ensureReadyThen { refreshStatus(explain = true) } }
+        findViewById<Button>(R.id.listTools).setOnClickListener {
+            ensureReadyThen { runCall("list_tools") { api.listTools() } }
+        }
+        findViewById<Button>(R.id.syncStatus).setOnClickListener {
+            ensureReadyThen { runCall("sync_status") { api.syncStatus() } }
+        }
         findViewById<Button>(R.id.search).setOnClickListener {
             val text = query.text?.toString()?.trim().orEmpty()
             if (text.isEmpty()) {
                 output.text = "Введите запрос для search_notes"
                 return@setOnClickListener
             }
-            runCall("search_notes") { api.searchNotes(text) }
+            ensureReadyThen { runCall("search_notes") { api.searchNotes(text) } }
         }
 
-        checkAquilum()
+        ensureReadyThen { refreshStatus(explain = true) }
     }
 
-    private fun checkAquilum() {
+    private fun ensureReadyThen(block: () -> Unit) {
         val discovery = api.discover()
         status.text = discovery.detail
+        if (!discovery.found) {
+            output.text = "Aquilum не найден.\nУстановите сборку с External API и откройте её хотя бы раз."
+            return
+        }
+        if (!api.hasAccessPermission()) {
+            output.text = "Нужно разрешение ACCESS_API (dangerous).\nЗапрашиваю диалог Android…"
+            requestAccess.launch(AquilumApi.PERMISSION)
+            return
+        }
+        block()
+    }
+
+    private fun refreshStatus(explain: Boolean = false) {
+        val discovery = api.discover()
+        status.text = buildString {
+            append(discovery.detail)
+            append(if (api.hasAccessPermission()) " · ACCESS_API=ok" else " · ACCESS_API=нет")
+        }
+        if (!explain) return
         output.text = if (discovery.found) {
-            "Aquilum найден.\npackage=${discovery.packageName}\napi_version=${discovery.apiVersion ?: "?"}\n\nМожно вызывать list_tools / search_notes / sync_status."
+            "Aquilum найден.\npackage=${discovery.packageName}\napi_version=${discovery.apiVersion ?: "?"}\n\n" +
+                "1) В Aquilum: MCP → «Доступ для приложений» — включить\n" +
+                "2) Здесь: разрешение ACCESS_API — ${if (api.hasAccessPermission()) "есть" else "нет"}\n\n" +
+                "Дальше: list_tools / search_notes / sync_status."
         } else {
-            "Aquilum не найден.\nУстановите сборку с External API (например 0.3.39) и откройте её хотя бы раз."
+            "Aquilum не найден.\nУстановите сборку с External API и откройте её хотя бы раз."
         }
     }
 
@@ -76,16 +116,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun pretty(raw: String): String = try {
-        val value = JSONObject(raw)
-        value.toString(2)
+        JSONObject(raw).toString(2)
     } catch (_: Exception) {
         raw
     }
 
-    /**
-     * Edge-to-edge: контент рисуется под системными панелями,
-     * а padding сверху/снизу не даёт тексту залезать на статусбар и жесты.
-     */
     private fun applySystemBarInsets(root: View) {
         val baseLeft = root.paddingLeft
         val baseTop = root.paddingTop
